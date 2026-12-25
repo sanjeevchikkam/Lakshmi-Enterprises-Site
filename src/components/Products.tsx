@@ -5,7 +5,13 @@ import { fetchProducts, fetchCompanies, fetchCategories, urlFor } from '../sanit
 import { Product, Company, Category, Color } from '../types';
 import { useCart } from '../store/CartContext';
 
-export const Products: React.FC = () => {
+interface ProductsProps {
+  onProductClick: (product: Product) => void;
+}
+
+export const Products: React.FC<ProductsProps> = ({
+  onProductClick,
+}) => {
   const { addToCart, cart, updateQuantity } = useCart();
 
   // State elements
@@ -327,15 +333,24 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
             const hasDiscount = prod.discount !== undefined && prod.discount !== null && Number(prod.discount) > 0;
 
             return (
-              <motion.div
-                key={prod._id}
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                viewport={{ once: true }}
-                className="group flex flex-col justify-between rounded-xl overflow-hidden border border-gray-100 bg-white shadow-xs hover:shadow-md transition-all duration-300 relative"
-                id={`product-card-${prod.productId}`}
-              >
+  <motion.div
+    key={prod._id}
+    layout
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    viewport={{ once: true }}
+    onClick={() => onProductClick(prod)}
+    role="button"
+    tabIndex={0}
+    onKeyDown={(e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onProductClick(prod);
+      }
+    }}
+    className="group flex flex-col justify-between rounded-xl overflow-hidden border border-gray-100 bg-white shadow-xs hover:shadow-md transition-all duration-300 relative cursor-pointer"
+    id={`product-card-${prod.productId}`}
+  >
                 
                 {/* Image panel & Discount Badge */}
                 <div className="relative aspect-square w-full overflow-hidden bg-gray-50 flex items-center justify-center p-3">
@@ -397,12 +412,13 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
                             return (
                               <button
                                 key={col._id}
-                                onClick={() =>
-                                  setProductColorSelections((prev) => ({
-                                    ...prev,
-                                    [prod._id]: col,
-                                  }))
-                                }
+                                onClick={(e) => {
+  e.stopPropagation();
+  setProductColorSelections((prev) => ({
+    ...prev,
+    [prod._id]: col,
+  }));
+}}
                                 style={{ backgroundColor: col.colorCode }}
                                 className={`w-3.5 h-3.5 rounded-full border border-black/10 focus:outline-hidden relative transition-transform cursor-pointer ${
                                   isColorSelected ? 'ring-2 ring-gold-500 scale-110' : 'hover:scale-105'
@@ -442,7 +458,10 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
                           className="flex items-center justify-between rounded-lg bg-cream-50 p-1 border border-cream-200/50"
                         >
                           <button
-                            onClick={() => updateQuantity(prod._id, cartQty - 1, selectedColor?._id)}
+                            onClick={(e) => {
+  e.stopPropagation();
+  updateQuantity(prod._id, cartQty - 1, selectedColor?._id);
+}}
                             className="bg-white rounded-md p-1.5 text-cream-900 hover:text-gold-500 hover:bg-gold-50 transition border border-gray-200/20 active:scale-95"
                           >
                             <Minus className="h-3 w-3" />
@@ -453,7 +472,10 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
                           </span>
 
                           <button
-                            onClick={() => updateQuantity(prod._id, cartQty + 1, selectedColor?._id)}
+                            onClick={(e) => {
+  e.stopPropagation();
+  updateQuantity(prod._id, cartQty + 1, selectedColor?._id);
+}}
                             className="bg-white rounded-md p-1.5 text-cream-900 hover:text-gold-500 hover:bg-gold-50 transition border border-gray-200/20 active:scale-95"
                           >
                             <Plus className="h-3 w-3" />
@@ -463,7 +485,10 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
                         <motion.button
                           whileHover={{ scale: 1.01 }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => addToCart(prod, selectedColor || undefined)}
+                          onClick={(e) => {
+  e.stopPropagation();
+  addToCart(prod, selectedColor || undefined);
+}}
                           className="w-full bg-cream-900 text-white rounded-lg py-2 text-xs font-bold hover:bg-gold-500 hover:text-cream-950 transition-colors cursor-pointer flex items-center justify-center space-x-1.5"
                           id={`order-btn-${prod.productId}`}
                         >
