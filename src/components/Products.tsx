@@ -304,7 +304,7 @@ const [isCategoriesOpen, setIsCategoriesOpen] = useState(false);
             <SlidersHorizontal className="h-8 w-8 text-gray-300 mx-auto mb-3" />
             <span className="font-serif text-lg font-bold text-cream-900 block">No matching products found</span>
             <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
-              Please clear filters or test search criteria to inspect other distributor warehouse collections.
+              Please clear filters or test search criteria to inspect other distributor collections.
             </p>
           </div>
         )}
