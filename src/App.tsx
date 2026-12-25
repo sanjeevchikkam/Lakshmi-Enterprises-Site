@@ -17,6 +17,9 @@ import { Brands } from './components/brands'
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 
+import { Product } from './types';
+import { ProductDisplay } from './pages/ProductDisplay';
+
 // Main Application Inner Layout incorporating Cart States
 const StorefrontLayout: React.FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -29,6 +32,9 @@ const StorefrontLayout: React.FC = () => {
       el.scrollIntoView({ behavior: 'smooth' });
     }
   };
+
+  const [selectedProduct, setSelectedProduct] =
+  useState<Product | null>(null);
 
   return (
     <div className="min-h-screen bg-cream-50 font-sans text-stone-800 flex flex-col justify-between selection:bg-gold-200 selection:text-gold-900 scroll-smooth">
@@ -47,37 +53,51 @@ const StorefrontLayout: React.FC = () => {
 
       {/* Main Core Storefront Sections */}
       <main className="flex-grow">
-        
-        {/* HERO SLIDER SECTION */}
-        <section id="home">
-          <Hero onScrollToSection={handleScrollToSection} />
-        </section>
 
-        {/* DISTRIBUTORS SPECIAL ANNOUNCEMENT BLOCK */}
-        {/* <div className="bg-cream-950 py-3 text-center border-y border-gold-500/20">
-          <div className="mx-auto max-w-7xl px-4 flex items-center justify-center space-x-2 text-white text-[10px] md:text-xs font-bold uppercase tracking-[2px]">
-            <Sparkles className="h-4 w-4 text-gold-400 shrink-0 animate-pulse" />
-            <span className="text-gold-100">Lakshmi Enterprises General Merchant Wholesale Hub</span>
-            <span className="hidden sm:inline bg-gold-500 text-cream-950 text-[9px] font-extrabold px-1.5 py-0.5 rounded ml-2">MILTON SPECIAL DEALER RATES</span>
-          </div>
-        </div> */}
+  {selectedProduct ? (
+    <>
+      {/* Product Details */}
+      <ProductDisplay
+        product={selectedProduct}
+        onBack={() => {
+          setSelectedProduct(null);
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth',
+          });
+        }}
+      />
 
-        {/*Brands Scrolling */}
-        <Brands/>
+      {/* Brands just above Footer */}
+      <Brands />
+    </>
+  ) : (
+    <>
+      {/* Main Homepage - Original Position */}
+      <section id="home">
+        <Hero onScrollToSection={handleScrollToSection} />
+      </section>
 
-        {/* CATALOG PRODUCTS WITH FILTERS & LIVE SEARCH SECTION */}
-        <Products />
+      {/* Brands stays in original position */}
+      <Brands />
 
-        {/* OFFERS SECTION */}
-        <Offers />
+      {/* Products Catalogue */}
+      <Products
+        onProductClick={(product) => {
+          setSelectedProduct(product);
+          window.scrollTo({
+            top: 0,
+            behavior: 'smooth',
+          });
+        }}
+      />
 
-        {/* ANIMATED STATS NUMBER COUNTERS SECTION */}
-        <Stats />
+      <Offers />
+      <Stats />
+    </>
+  )}
 
-        {/* OWNER CARDS SECTION */}
-        {/* <Owners /> */}
-
-      </main>
+</main>
 
       {/* FOOTER BLOCK */}
       <Footer onScrollToSection={handleScrollToSection} />
